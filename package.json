@@ -15,7 +15,7 @@
   },
   "packageManager": "pnpm@10.18.3",
   "scripts": {
-    "test": "node --test --test-timeout=120000",
+    "test": "node --test --test-concurrency=2 --test-timeout=120000",
     "check-secrets": "node scripts/check-secrets.mjs --all",
     "lint": "oxlint --deny-warnings",
     "prepare": "git config core.hooksPath .githooks",
