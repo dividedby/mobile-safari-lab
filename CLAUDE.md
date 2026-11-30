@@ -11,8 +11,9 @@ How projects use it is `skill/SKILL.md` (linked into `~/.claude/skills/mobile-sa
 short entry point over `docs/agents-guide/`; read it when you change lab behaviour or those docs, not
 every session. Contributors follow it too ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
-`pnpm test` (`node --test --test-concurrency=2`; one file: `node --test test/<file>.test.js`) runs everywhere: `setRunner` records commands instead of running
-them, and a stand-in HTTP server plays safaridriver. Real runs need macOS with Xcode;
+`pnpm test` (`node --test --test-concurrency=2`; one file: `node --test test/<file>.test.js`)
+runs everywhere: `setRunner` records commands instead of running them, and a stand-in HTTP
+server plays safaridriver. Real runs need macOS with Xcode;
 cloud sessions can't run `xcrun`, so say what was and wasn't run on the Mac.
 
 ## Rules
