@@ -1237,8 +1237,8 @@ start` waits for it.
 Run `pnpm install` once: it turns on the pre-commit secrets check (`scripts/check-secrets.mjs`), which refuses a
 commit that stages a key, certificate or profile, a real device UDID, an ID saved in the lab's state (the phone's
 UDID, team or bundle id, a simulator's UDID), this Mac's home folder, or a run folder; `pnpm check-secrets` scans
-every file, as CI does. `pnpm test` (or `node --test`) runs the tests on any OS: commands are recorded instead of
-run, and a stand-in WebDriver server plays Appium; the iPhone's `devicectl` answers are recorded fixtures. Code style and conventions:
+every file, as CI does. `pnpm test` (`node --test --test-concurrency=2`, two test files at a time) runs the tests on
+any OS: commands are recorded instead of run, and a stand-in WebDriver server plays Appium; the iPhone's `devicectl` answers are recorded fixtures. Code style and conventions:
 [CLAUDE.md](CLAUDE.md). Agents in other repos report what they find in the lab (bugs, missing
 features, friction, wrong docs) as described in [docs/agents-guide/reporting.md](docs/agents-guide/reporting.md).
 To report a problem or send a change, see [CONTRIBUTING.md](CONTRIBUTING.md) (with guidance for AI agents).
