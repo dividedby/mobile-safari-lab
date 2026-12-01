@@ -24,7 +24,7 @@ safari pinch out               # two-finger zoom in on the page (in: zoom out); 
 safari dismiss                 # close a system sheet (Share) the page opened over the lab's tab
 safari appearance light|dark   # iPhone only: the phone's light/dark mode; also `status`, `restore`
 safari orientation portrait|landscape   # iPhone only: the screen orientation; also `status`, `restore`
-safari shot <name>             # runs/.../<name>.png (a name, not a path; "x.png" is x.png)
+safari shot <name>             # runs/.../<name>.png, reported as `file` (a name, not a path; "x.png" is x.png)
 safari shot <name> --page      # web content only: no status bar, no toolbar
 safari shot <name> --element <css>   # one element; --text, --contains, --nth, --shadow as for tap (--element '*' --text Buy)
 safari shot <name> --page --scale 0.5   # shrink: --scale N (0 to 1] or --width <px>; never enlarges
