@@ -690,9 +690,9 @@ _Giving back._ The lab writes down what it borrows in `state.slotLend`, with the
 `SIDELOAD_HOME` it used. The record is written before the lend and before the return, so a crash leaves it behind, and the lab gives the slot back:
 
 - at the **idle stop** (retried every tick, but not while sideload asked for a later retry, and, when sideload
-  needs you to act, not until a lab command has run), and at **`lab down`** when the idle stop is not installed and
-  loaded or the return had already started (a `slot` step right after `wda`; never a failure of `down`);
-- by `lab up --target simulator`, under the same condition as `lab down` (a reported `slot` step; never a failure of `up`);
+  needs you to act, not until a lab command has run), and at every **`lab down`** (a `slot` step right after `wda`,
+  installed idle stop or not; never a failure of `down`: a slot it can't give back is `slotReturned: false` with `human` steps);
+- by `lab up --target simulator`, like `lab down` (a reported `slot` step; never a failure of `up`);
 - by hand with **`lab phone slot return`** (lease-checked, refused while a phone session is open).
 
 Giving it back takes WebDriverAgent off the phone (`xcrun devicectl device uninstall app`, only `<bundle id>.xctrunner`

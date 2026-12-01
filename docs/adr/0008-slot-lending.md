@@ -60,14 +60,15 @@ missing check is intended and that any later precondition will be opt-in.)
   last. A phone `lab up` **reuses a held lend** (a record in `lent` with the runner on the phone changes nothing); a record in
   `lending` or `returning` with the runner on the phone, or one that fits again, is settled with one `slot return` call (never
   an uninstall): `FREE_APP_LIMIT` means the lend stands (`lent`), `reinstalled`/`alreadyPresent`/`nothingLent` clear it. A
-  simulator `lab up` gives a stale lend back under the same condition as `lab down`.
+  simulator `lab up` gives a stale lend back, like `lab down`.
 - **The return** (`returnSlot`): record for another phone, or no phone: no device call, a person returns it by hand;
   a device session is open: nothing; sideload's retry time or an unanswered owner action: not tried (the idle stop only);
   binary found first; phone unlocked and reachable (never a passcode prompt at an unattended Mac); then `returning` is
   written, WebDriverAgent is stopped and uninstalled and checked gone, and `slot return` runs. The idle stop renews its
   lease before the uninstall and before the call, and stops when `lab up --force` took the lab over.
-- **When it goes back.** The idle stop, every tick while a record exists. `lab down`, when the idle stop is not
-  installed and loaded or a return had started. By hand with `lab phone slot return`. Never a failure of `down` or of the
+- **When it goes back.** The idle stop, every tick while a record exists. Every `lab down` (until issue #54 it left the
+  return to an installed and loaded idle stop, and said nothing, so the owner's app stayed off the phone after a clean
+  `lab down`). By hand with `lab phone slot return`. Never a failure of `down` or of the
   idle stop (it does not count toward the three failures); the idle stop says a failure once (keyed on code and cause).
   `lab phone slot forget` drops the record without touching anything; `lab phone forget` and `setup` for another
   phone are refused while one exists, because the return needs the saved phone.

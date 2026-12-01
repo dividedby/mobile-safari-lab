@@ -1911,44 +1911,34 @@ test("R13: the restore counts reach the `slot` of `lab phone slot return` and of
   assert.deepEqual(down.steps.find((s) => s.step === "slot").slot, down.slot);
 });
 
-test("R8: `lab down` leaves a lent slot to the idle stop when it is installed and loaded; returns it when it is not, or the return had started", async () => {
+test("R8: `lab down` gives a lent slot back with the idle stop installed and loaded, or not, and when the return had started (issue #54)", async () => {
   const armed = () => {
     fs.mkdirSync(svc.agentsDir(), { recursive: true });
     fs.writeFileSync(svc.idlePlistPath(), "<plist/>");
   };
-  armed();
-  lend();
-  let out = await lab.down([]);
-  assert.equal(out.ok, undefined, out.error);
-  assert.ok(!out.steps.some((s) => s.step === "slot"));
-  assert.equal(readLend(loadState()).phase, "lent");
-  assert.equal(sideloadCalls().length, 0);
-  assert.equal(dev("device uninstall app").length, 0);
-
-  lend({ phase: "returning" });
-  w.answers.push(okAnswer());
-  out = await lab.down([]);
-  assert.equal(
-    out.steps.find((s) => s.step === "slot").did.startsWith("gave it back"),
-    true,
-  );
-  assert.equal(out.slotReturned, true);
-  assert.equal(loadState().slotLend, undefined);
-
-  fs.rmSync(svc.idlePlistPath());
-  world();
-  lend();
-  w.answers.push(okAnswer());
-  out = await lab.down([]);
-  assert.deepEqual(
-    out.steps.map((s) => s.step).slice(0, 3),
-    ["lease", "session", "wda"].slice(0, 3),
-  );
-  assert.equal(
-    out.steps.find((s) => s.step === "slot").did.startsWith("gave it back"),
-    true,
-  );
-  assert.equal(loadState().slotLend, undefined);
+  for (const [idleStop, phase] of [
+    [true, "lent"],
+    [true, "returning"],
+    [false, "lent"],
+  ]) {
+    world();
+    if (idleStop) armed();
+    else fs.rmSync(svc.idlePlistPath(), { force: true });
+    lend({ phase });
+    w.answers.push(okAnswer());
+    const out = await lab.down([]);
+    const label = `idle stop ${idleStop ? "on" : "off"}, ${phase}`;
+    assert.equal(out.ok, undefined, `${label}: ${out.error}`);
+    const names = out.steps.map((s) => s.step);
+    assert.equal(names[names.indexOf("wda") + 1], "slot", label);
+    assert.equal(
+      out.steps.find((s) => s.step === "slot").did.startsWith("gave it back"),
+      true,
+      label,
+    );
+    assert.equal(out.slotReturned, true, label);
+    assert.equal(loadState().slotLend, undefined, label);
+  }
 });
 
 test("R8: `lab down` reports a slot that cannot go back, in `human` and `slotReturned: false`, and still releases the lease", async () => {
@@ -1960,6 +1950,22 @@ test("R8: `lab down` reports a slot that cannot go back, in `human` and `slotRet
   assert.ok(out.human.some((l) => /phone is locked/.test(l)));
   assert.equal(out.steps.at(-1).step, "release");
   assert.equal(lease.read(), null);
+});
+
+test("`lab down` whose return is held back (sideload's retry time) says so in `human` (#54)", async () => {
+  lend({ retryAt: new Date(Date.now() + 60e3).toISOString() });
+  const out = await lab.down([]);
+  assert.equal(out.ok, undefined, out.error);
+  assert.equal(out.slotReturned, false);
+  assert.match(out.slot.skipped, /sideload asked for a retry/);
+  assert.ok(
+    out.human.some((l) =>
+      /was not given back .*still off the phone.*lab phone slot return/.test(l),
+    ),
+    JSON.stringify(out.human),
+  );
+  assert.equal(sideloadCalls().length, 0);
+  assert.equal(readLend(loadState()).phase, "lent");
 });
 
 test("the slot step runs after the WebDriverAgent step", async () => {
