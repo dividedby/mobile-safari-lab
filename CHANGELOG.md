@@ -5,9 +5,14 @@ repo went public (2026-10-31) are plain text ("issue 98"): they refer to the pri
 
 ## [Unreleased]
 
+### Fixed
+
+- `lab down` gives back a slot borrowed from sideload every time ([#54](https://github.com/dividedby/mobile-safari-lab/issues/54)). With the idle stop installed and loaded it skipped the `slot` step and left the return to the idle stop, without a word in its output, so the owner's app stayed off the phone and only `lab status` showed the lend. The `slot` step now runs whenever a record is there; a slot it can't give back is `slotReturned: false` with `human` steps, as before. `lab up --target simulator` gives a stale lend back the same way. A phone `lab up` still reuses a held lend. Covered by stand-in tests; not run on the phone.
+
 ### Changed
 
 - `pnpm test` runs `node --test --test-concurrency=2`, two test files at a time instead of Node's default (one fewer than the core count), so local runs stay light on an 8 GB Mac with other sessions running; CI runs its own `node --test` command. `CLAUDE.md` and the README name the flag.
+- The skill and `docs/agents-guide/test.md` say that `safari shot` reports the saved PNG's path as `file` ([#55](https://github.com/dividedby/mobile-safari-lab/issues/55): a caller read `path`, which `shot` has never printed).
 - The domain glossary `CONTEXT.md` is renamed to `GLOSSARY.md`, the name the upstream `grilling`, `domain-modeling`, `tdd`, `to-spec` and `to-tickets` skills now read; `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and `docs/agents/idea-inbox.md` point at it.
 - `AGENTS.md` is now a short entry point (rules, a where-things-live table, one short section per step). The detail moved, unchanged apart from cross-references, into `docs/agents-guide/`: `setup.md`, `targets.md`, `wifi.md` ("Using Wi-Fi"), `bring-up.md`, `test.md`, `test-gotchas.md`, `finish.md`, `needs.md` (the `needs` table), `hard-rules.md`, `privacy.md` and `reporting.md`. The skill and the README point at the new files. `CLAUDE.md` links `AGENTS.md`, lists the checks and drops the rules that only restated global ones.
 

@@ -8791,20 +8791,18 @@ test(
       );
       assert.equal(lockIsFree(home), true);
 
-      // `lab down` leaves the slot to the idle stop; the next run keeps the held lend: WebDriverAgent is there, so nothing is returned,
-      // installed or asked of sideload.
+      // `lab down` gives the slot back even with the idle stop installed (#54).
       fs.writeFileSync(svc.idlePlistPath(), "<plist/>");
-      await lab.down(["--keep-service"]);
-      assert.equal(loadState().slotLend.phase, "lent");
-      const again = await withSignLock({ home }, () =>
-        lab.up(["--target", "device"]),
-      );
-      assert.equal(again.ok, undefined, again.error);
-      assert.equal(stepOf(again, "slot").found, "WebDriverAgent installed");
-      assert.equal(again.slot, undefined);
-      assert.equal(s.sideload.length, 1);
-      assert.equal(s.installed, 2);
-      assert.equal(loadState().slotLend.phase, "lent");
+      s.answers.push({
+        ok: true,
+        command: "slot",
+        action: "return",
+        reinstalled: true,
+      });
+      const down = await lab.down(["--keep-service"]);
+      assert.equal(down.slotReturned, true, down.error);
+      assert.deepEqual(s.sideload.at(-1), ["slot", "return", "--udid", PHONE]);
+      assert.equal(loadState().slotLend, undefined);
     } finally {
       delete process.env.MSL_SIDELOAD_BIN;
     }
@@ -8943,7 +8941,7 @@ test(
   },
 );
 
-test("a simulator run gives a stale borrowed slot back when nothing else would (a reported step, never a failure of `up`)", async () => {
+test("a simulator run gives a stale borrowed slot back (a reported step, never a failure of `up`)", async () => {
   const s = slotWorld(CABLE, {
     apps: [`${BUNDLE}.xctrunner`],
     answers: [
@@ -8988,7 +8986,7 @@ test("a simulator run gives a stale borrowed slot back when nothing else would (
   }
 });
 
-test("a simulator run leaves a borrowed slot to the idle stop when it is installed and loaded, unless the return had started", async () => {
+test("a simulator run gives a borrowed slot back with the idle stop installed and loaded too (#54)", async () => {
   const s = slotWorld(CABLE, {
     apps: [`${BUNDLE}.xctrunner`],
     answers: [
@@ -9000,20 +8998,14 @@ test("a simulator run leaves a borrowed slot to the idle stop when it is install
   fs.writeFileSync(svc.idlePlistPath(), "<plist/>");
   saveState({ slotLend: lentRecord(s) });
   try {
-    const held = await lab.up(["--target", "simulator"]);
-    assert.equal(held.ok, undefined, held.error);
-    assert.equal(stepOf(held, "slot"), undefined);
-    assert.deepEqual(s.sideload, []);
-    assert.equal(loadState().slotLend.phase, "lent");
-    await lab.down(["--keep-service"]);
-    saveState({ slotLend: lentRecord(s, { phase: "returning" }) });
-    const returning = await lab.up(["--target", "simulator"]);
-    assert.equal(returning.ok, undefined, returning.error);
+    const out = await lab.up(["--target", "simulator"]);
+    assert.equal(out.ok, undefined, out.error);
     assert.equal(
-      stepOf(returning, "slot").found,
+      stepOf(out, "slot").found,
       "a slot borrowed from sideload (stremio-ios)",
     );
-    assert.equal(returning.slotReturned, true);
+    assert.equal(out.slotReturned, true);
+    assert.equal(loadState().slotLend, undefined);
   } finally {
     delete process.env.MSL_SIDELOAD_BIN;
   }
