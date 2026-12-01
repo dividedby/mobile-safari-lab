@@ -7,7 +7,7 @@ repo went public (2026-10-31) are plain text ("issue 98"): they refer to the pri
 
 ### Fixed
 
-- `lab down` gives back a slot borrowed from sideload every time ([#54](https://github.com/dividedby/mobile-safari-lab/issues/54)). With the idle stop installed and loaded it skipped the `slot` step and left the return to the idle stop, without a word in its output, so the owner's app stayed off the phone and only `lab status` showed the lend. The `slot` step now runs whenever a record is there; a slot it can't give back is `slotReturned: false` with `human` steps, as before. `lab up --target simulator` gives a stale lend back the same way. A phone `lab up` still reuses a held lend. Covered by stand-in tests; not run on the phone.
+- `lab down` gives back a slot borrowed from sideload every time ([#54](https://github.com/dividedby/mobile-safari-lab/issues/54)). With the idle stop installed and loaded it skipped the `slot` step and left the return to the idle stop, without a word in its output, so the owner's app stayed off the phone and only `lab status` showed the lend. The `slot` step now runs whenever a record is there; a slot it can't give back is `slotReturned: false` with `human` steps, now also when the return was held back before it started (a session still open, sideload's retry time). `lab up --target simulator` gives a stale lend back the same way. A phone `lab up` still reuses a held lend. Covered by stand-in tests; not run on the phone.
 
 ### Changed
 

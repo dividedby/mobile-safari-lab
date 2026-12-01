@@ -1952,6 +1952,22 @@ test("R8: `lab down` reports a slot that cannot go back, in `human` and `slotRet
   assert.equal(lease.read(), null);
 });
 
+test("`lab down` whose return is held back (sideload's retry time) says so in `human` (#54)", async () => {
+  lend({ retryAt: new Date(Date.now() + 60e3).toISOString() });
+  const out = await lab.down([]);
+  assert.equal(out.ok, undefined, out.error);
+  assert.equal(out.slotReturned, false);
+  assert.match(out.slot.skipped, /sideload asked for a retry/);
+  assert.ok(
+    out.human.some((l) =>
+      /was not given back .*still off the phone.*lab phone slot return/.test(l),
+    ),
+    JSON.stringify(out.human),
+  );
+  assert.equal(sideloadCalls().length, 0);
+  assert.equal(readLend(loadState()).phase, "lent");
+});
+
 test("the slot step runs after the WebDriverAgent step", async () => {
   lend();
   const out = await lab.down([]);
